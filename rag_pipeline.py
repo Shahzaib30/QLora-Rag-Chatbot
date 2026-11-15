@@ -34,7 +34,7 @@ sys.path.append(os.path.dirname(__file__))
 from config import (
     BASE_MODEL_ID, ADAPTER_PATH, DATASET_ID,
     COMPUTE_DTYPE, EMBED_MODEL, RERANKER_MODEL,
-    CHROMA_DIR, KB_SIZE, RETRIEVAL_K, RERANK_TOP_N,
+    CHROMA_DIR, KB_SIZE, RETRIEVAL_K, RERANK_TOP_N, HF_ADAPTER_ID,
 )
 
 SYSTEM_MSG = (
@@ -72,12 +72,10 @@ def load_model(use_adapter: bool = False):
     )
 
     if use_adapter:
-        if not os.path.exists(ADAPTER_PATH):
-            raise FileNotFoundError(
-                f"Adapter not found at {ADAPTER_PATH}\n"
-                "Run finetune.py first."
-            )
-        model = PeftModel.from_pretrained(model, ADAPTER_PATH)
+        # Prefer a locally trained adapter, else pull the published one from the Hub
+        adapter = ADAPTER_PATH if os.path.exists(ADAPTER_PATH) else HF_ADAPTER_ID
+        print(f"  Adapter: {adapter}")
+        model = PeftModel.from_pretrained(model, adapter)
         model = model.merge_and_unload()
         print("  ✓ Adapter merged.")
 
@@ -189,9 +187,7 @@ def _generate(model, tokenizer, prompt: str, max_new_tokens: int = 256) -> str:
         output_ids = model.generate(
             **inputs,
             max_new_tokens=max_new_tokens,
-            do_sample=True,
-            temperature=0.1,
-            top_p=0.9,
+            do_sample=False,          # greedy → reproducible benchmark numbers
             repetition_penalty=1.1,
             pad_token_id=tokenizer.eos_token_id,
         )
@@ -234,7 +230,7 @@ class MedicalQASystem:
 
     def _answer_with_rag(self, question: str) -> tuple[str, list[str]]:
         # Retrieve — BM25 + Dense → reranker → top 3
-        docs     = self.retriever.get_relevant_documents(question)
+        docs     = self.retriever.invoke(question)
         contexts = [d.page_content for d in docs]
         context  = "\n\n---\n\n".join(contexts)
 

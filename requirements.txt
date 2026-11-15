@@ -9,8 +9,9 @@ accelerate>=0.29.0
 einops>=0.7.0
 
 # Modern RAG
-langchain>=0.1.16
-langchain-community>=0.0.38
+langchain>=0.2,<1.0           # 1.0 moved retrievers to langchain-classic
+langchain-community>=0.2,<1.0
+langchain-openai>=0.1.8        # RAGAS judge client
 chromadb>=0.4.24
 sentence-transformers>=2.7.0
 rank-bm25>=0.2.2
@@ -18,7 +19,9 @@ rank-bm25>=0.2.2
 # Evaluation
 rouge-score>=0.1.2
 bert-score>=0.3.13
-ragas>=0.1.7
+ragas>=0.2.6,<0.3              # 0.3+ changed the evaluate() API
+numpy>=1.24
+matplotlib>=3.7
 pandas>=2.0.0
 
 # API
