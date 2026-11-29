@@ -195,4 +195,12 @@ rank-bm25 · sentence-transformers · BGE reranker · RAGAS · BERTScore · Fast
 
 ---
 
+## Contributors
+
+Shahzaib30 
+
+m-ali-tahir
+
+---
+
 <sub>⚠️ This is a research project. Model outputs are not medical advice.</sub>
